@@ -18,12 +18,6 @@ from multitask_model import MultiTaskUNet
 _BASE_DIR = Path(__file__).resolve().parent.parent
 BUSIWU_DIR = _BASE_DIR / "BUSI-WHU"
 MODEL_PATH = Path(__file__).resolve().parent / "logs_multitask" / "best_multitask.pth"
-NNUNET_CKPT = str(
-    _BASE_DIR / "nnUNet_data" / "nnUNet_results"
-    / "Dataset004_BUS-BRA_INV"
-    / "nnUNetTrainer_patience15__nnUNetPlans__2d"
-    / "fold_1" / "checkpoint_best.pth"
-)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 CLS_THRESHOLD = 0.50
@@ -132,7 +126,7 @@ def main():
     ckpt_dict = ckpt["model_state_dict"]
     is_v1 = "class_head.8.weight" not in ckpt_dict
 
-    model = MultiTaskUNet.from_nnunet_checkpoint(NNUNET_CKPT, ARCH_KWARGS, num_classes_cls=2, device=str(DEVICE))
+    model = MultiTaskUNet.from_multitask_checkpoint(str(MODEL_PATH), ARCH_KWARGS, num_classes_cls=2, device=str(DEVICE))
     if is_v1:
         import torch.nn as nn
         model.class_head = nn.Sequential(

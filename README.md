@@ -20,7 +20,7 @@ not a medical device and must not be used for clinical decision-making.
 | `desktop_bme/` | Local FastAPI + WebSocket application and browser interface (`server.py`, `index.html`, `start.bat`, `model/multitask_model.py`) |
 | `eval/` | Research evaluation scripts: `eval_multitask.py` (BUSI), `eval_uclm.py` (BUS-UCLM), `eval_busiwu.py` (BUSI-WHU), `infer_seg_masks.py` (BUSI masks), and the model definition `multitask_model.py` |
 | `docs/USER_MANUAL.md` | GUI operation, report symbols, thresholds and documented limitations |
-| `docs/EVALUATION.md` | Data layout, checkpoints, commands, thresholds and output files |
+| `docs/EVALUATION.md` | Data layout, checkpoint reassembly, commands, thresholds and output files |
 | `results/` | Aggregate external-cohort JSONs, the per-image BUSI JSON and the training history |
 | `figures/` | Camera-ready PNG figures used in the paper |
 | `desktop_bme/model/` | Model definition; weights are release assets, not git objects |
@@ -41,8 +41,17 @@ required. The local copy bundles a Windows Python runtime; it is not committed t
 
 ## Start the local application
 
-1. Download `best_multitask.pth` from the [v1.0.0 release](https://github.com/daisy216/BUST-MTL/releases/tag/v1.0.0)
-   and place it at `desktop_bme/model/best_multitask.pth`.
+1. Download the 16 release parts `best_multitask.pth.part00` … `best_multitask.pth.part15`
+   from the [v1.0.0 release](https://github.com/daisy216/BUST-MTL/releases/tag/v1.0.0)
+   into one directory, then reassemble and verify them:
+
+   ```bash
+   python tools/join_release.py --parts-dir <download-dir> --out desktop_bme/model/best_multitask.pth
+   ```
+
+   The script concatenates the parts in order and checks the SHA-256 below. Copy the
+   resulting file to `eval/logs_multitask/best_multitask.pth` as well if you want to run
+   the batch evaluation.
 2. Run:
 
    ```bat
@@ -56,33 +65,27 @@ required. The local copy bundles a Windows Python runtime; it is not committed t
    directly comparable to GUI values.
 
 `start.bat` uses the bundled `python_runtime` if present, otherwise `python` on PATH.
-The GUI does not need the nnU-Net initialization checkpoint.
+Only one checkpoint is required: `best_multitask.pth` (403 MB, epoch 57).
 
-## Checkpoints
+## Checkpoint
 
 | File | Size | Used by | Where |
 |---|---:|---|---|
-| `best_multitask.pth` | 403,423,907 bytes | GUI and all evaluation scripts | [v1.0.0 release](https://github.com/daisy216/BUST-MTL/releases/tag/v1.0.0) |
-| `checkpoint_best.pth` | 267,943,075 bytes | Current `eval/` scripts, as nnU-Net initialization | [v1.0.0 release](https://github.com/daisy216/BUST-MTL/releases/tag/v1.0.0) |
+| `best_multitask.pth` | 403,423,907 bytes | GUI and all evaluation scripts | [v1.0.0 release](https://github.com/daisy216/BUST-MTL/releases/tag/v1.0.0), as 16 parts |
 
-SHA-256:
+SHA-256: `13d621ab5de9f719dc62f10e61e9e4b5542e0f170d571627362f596095f57e75`
 
-- `best_multitask.pth`: `13d621ab5de9f719dc62f10e61e9e4b5542e0f170d571627362f596095f57e75`
-- `checkpoint_best.pth`: `5a6ce390c23ff76682aabd4d0cd419cb61e1df35848ded9fe3f6f673eb72e1c7`
-
-The multi-task model checkpoint is the 403 MB epoch-57 file. The current research
-evaluation scripts first build the network from the nnU-Net checkpoint and then load the
-multi-task state dict; this is why both files are release assets. The GUI only loads
-`best_multitask.pth`. Replacing this initialization with a direct loader is a planned
-clean-up; until then both files are required for the exact scripts in `eval/`.
+The checkpoint is split into 16 `.partNN` assets because the upload path from our network
+throttles a single connection; the parts are a byte-for-byte split, not an archive.
+`tools/join_release.py` concatenates them and verifies the SHA-256. There is **no** second
+nnU-Net checkpoint: `eval/` builds the network directly from `best_multitask.pth` via
+`MultiTaskUNet.from_multitask_checkpoint` (the same state dict as the reported runs).
 
 Expected locations (defaults in the scripts):
 
 ```text
 desktop_bme/model/best_multitask.pth
 eval/logs_multitask/best_multitask.pth
-nnUNet_data/nnUNet_results/Dataset004_BUS-BRA_INV/
-  nnUNetTrainer_patience15__nnUNetPlans__2d/fold_1/checkpoint_best.pth
 ```
 
 ## Evaluation

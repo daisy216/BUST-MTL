@@ -140,6 +140,47 @@ class MultiTaskUNet(nn.Module):
         model.to(device)
         return model
 
+    @classmethod
+    def from_multitask_checkpoint(
+        cls,
+        checkpoint_path: str,
+        arch_kwargs: dict,
+        num_classes_cls: int = 2,
+        device: str = "cpu",
+        deep_supervision: bool = False,
+    ) -> "MultiTaskUNet":
+        """从多任务 checkpoint 直接构造模型（不需要 nnU-Net 初始化权重）。
+
+        checkpoint 可为 ``{"model_state_dict": ...}`` 或纯 state_dict。
+        该路径与 ``from_nnunet_checkpoint`` + 多任务 state_dict 加载在数学上等价，
+        但只需发布一个 403 MB 的 ``best_multitask.pth``。
+        """
+        nnunet_model = PlainConvUNet(
+            input_channels=arch_kwargs.get("input_channels", 1),
+            num_classes=arch_kwargs.get("num_classes", 2),
+            n_stages=arch_kwargs["n_stages"],
+            features_per_stage=arch_kwargs["features_per_stage"],
+            conv_op=torch.nn.Conv2d,
+            kernel_sizes=arch_kwargs["kernel_sizes"],
+            strides=arch_kwargs["strides"],
+            n_conv_per_stage=arch_kwargs["n_conv_per_stage"],
+            n_conv_per_stage_decoder=arch_kwargs["n_conv_per_stage_decoder"],
+            conv_bias=arch_kwargs.get("conv_bias", True),
+            norm_op=torch.nn.InstanceNorm2d,
+            norm_op_kwargs=arch_kwargs.get("norm_op_kwargs", {"eps": 1e-5, "affine": True}),
+            dropout_op=None,
+            dropout_op_kwargs=None,
+            nonlin=torch.nn.LeakyReLU,
+            nonlin_kwargs=arch_kwargs.get("nonlin_kwargs", {"inplace": True}),
+        )
+        ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
+        state = ckpt.get("model_state_dict", ckpt.get("network_weights", ckpt))
+        model = cls(nnunet_model, num_classes_cls=num_classes_cls,
+                    deep_supervision=deep_supervision)
+        model.load_state_dict(state, strict=True)
+        model.to(device)
+        return model
+
     # ── 推理辅助方法 ────────────────────────────────────
 
     def _pad_to_divisible(self, x: torch.Tensor, divisor: int = 64) -> tuple[torch.Tensor, tuple[int, int]]:

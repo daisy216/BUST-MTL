@@ -33,12 +33,6 @@ BUSI_DIR = _BASE_DIR / "Dataset_BUSI_with_GT"
 MODEL_DIR = Path(__file__).resolve().parent / "logs_multitask"
 MODEL_PATH = MODEL_DIR / "best_multitask.pth"
 
-NNUNET_CKPT = str(
-    _BASE_DIR / "nnUNet_data" / "nnUNet_results"
-    / "Dataset004_BUS-BRA_INV"
-    / "nnUNetTrainer_patience15__nnUNetPlans__2d"
-    / "fold_1" / "checkpoint_best.pth"
-)
 OUTPUT_DIR = Path(__file__).resolve().parent / "logs_multitask"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -102,8 +96,8 @@ def load_multitask_model(model_path: str = None) -> MultiTaskUNet:
     is_v1 = "class_head.8.weight" not in ckpt_dict
 
     # 先构造 nnUNet 原始模型，再包装（默认创建 v2 class_head）
-    model = MultiTaskUNet.from_nnunet_checkpoint(
-        NNUNET_CKPT, ARCH_KWARGS, num_classes_cls=2, device=str(DEVICE),
+    model = MultiTaskUNet.from_multitask_checkpoint(
+        str(path), ARCH_KWARGS, num_classes_cls=2, device=str(DEVICE),
     )
 
     # 如果是 v1 checkpoint，替换 class_head 为 v1 结构

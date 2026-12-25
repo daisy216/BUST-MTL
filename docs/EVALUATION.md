@@ -29,14 +29,11 @@ BUST-MTL/
       INFO.csv  images/  masks/     # BUS-UCLM (264 lesion images used)
   BUSI-WHU/
     img/  gt/  Patient_infos_BUSI-WHU.xlsx
-  nnUNet_data/
-    nnUNet_results/Dataset004_BUS-BRA_INV/
-      nnUNetTrainer_patience15__nnUNetPlans__2d/fold_1/checkpoint_best.pth
   results/
 ```
 
 If the layout differs, edit the path constants at the top of each script (`_BASE_DIR`,
-`BUSI_DIR`, `UCLM_DIR`, `BUSIWU_DIR`, `MODEL_PATH`, `NNUNET_CKPT`).
+`BUSI_DIR`, `UCLM_DIR`, `BUSIWU_DIR`, `MODEL_PATH`).
 
 Datasets are **not** redistributed. Obtain them from the original sources:
 
@@ -50,11 +47,13 @@ Datasets are **not** redistributed. Obtain them from the original sources:
 | File | Role |
 |---|---|
 | `eval/logs_multitask/best_multitask.pth` | Epoch-57 multi-task model (403,423,907 bytes). Required by all scripts. |
-| `nnUNet_data/.../checkpoint_best.pth` | nnU-Net initialization (267,943,075 bytes). The current scripts build the network from this checkpoint before loading the multi-task state dict. |
 
-Both are v1.0.0 release assets. The GUI needs only `best_multitask.pth`; the evaluation
-scripts currently need both. Direct construction from the multi-task state dict is a
-planned cleanup and does not change the reported numbers.
+Only one checkpoint is used. The v1.0.0 release stores it as 16 `.partNN` files; reassemble
+with `python tools/join_release.py --parts-dir <dir> --out eval/logs_multitask/best_multitask.pth`
+(SHA-256 `13d621ab5de9f719dc62f10e61e9e4b5542e0f170d571627362f596095f57e75`). The eval
+scripts load the multi-task state dict directly with
+`MultiTaskUNet.from_multitask_checkpoint`; no nnU-Net initialization checkpoint is needed.
+The GUI uses the same file.
 
 The multi-task model is a shared PlainConvUNet encoder (7 stages, 32/64/128/256/512/512/512
 channels; 14.16 M parameters), a six-stage segmentation decoder (19.31 M), and a
@@ -153,8 +152,9 @@ use aggregate metrics and per-image BUSI only.
 
 - The scripts are the as-run research code; they assume the original directory names and
   use hard-coded path constants. They are not a general-purpose inference service.
-- The two released checkpoints are required by the current scripts (see §2). The GUI uses
-  only the multi-task checkpoint.
+- A single released checkpoint (`best_multitask.pth`) is required by both the GUI and the
+  scripts (see §2); the release stores it as 16 parts that are joined and SHA-256-verified
+  with `tools/join_release.py`.
 - UCLM and BUSI-WHU per-image records are not included; only aggregate JSONs.
 - The released results are the ones in `results/`:
   `busi_evaluation_ms_thr50.json`, `busi_evaluation_uclm.json`,
