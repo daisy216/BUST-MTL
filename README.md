@@ -21,6 +21,7 @@ not a medical device and must not be used for clinical decision-making.
 | `eval/` | Research evaluation scripts: `eval_multitask.py` (BUSI), `eval_uclm.py` (BUS-UCLM), `eval_busiwu.py` (BUSI-WHU), `infer_seg_masks.py` (BUSI masks), and the model definition `multitask_model.py` |
 | `docs/USER_MANUAL.md` | GUI operation, report symbols, thresholds and documented limitations |
 | `docs/EVALUATION.md` | Data layout, checkpoint reassembly, commands, thresholds and output files |
+| `docs/DATA_AND_RESULTS.md` | Dataset sources, protocol, reported external results and limitations |
 | `results/` | Aggregate external-cohort JSONs, the per-image BUSI JSON and the training history |
 | `figures/` | Camera-ready PNG figures used in the paper |
 | `desktop_bme/model/` | Model definition; weights are release assets, not git objects |
