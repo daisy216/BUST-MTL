@@ -65,6 +65,11 @@ The GUI does not need the nnU-Net initialization checkpoint.
 | `best_multitask.pth` | 403,423,907 bytes | GUI and all evaluation scripts | [v1.0.0 release](https://github.com/daisy216/BUST-MTL/releases/tag/v1.0.0) |
 | `checkpoint_best.pth` | 267,943,075 bytes | Current `eval/` scripts, as nnU-Net initialization | [v1.0.0 release](https://github.com/daisy216/BUST-MTL/releases/tag/v1.0.0) |
 
+SHA-256:
+
+- `best_multitask.pth`: `13d621ab5de9f719dc62f10e61e9e4b5542e0f170d571627362f596095f57e75`
+- `checkpoint_best.pth`: `5a6ce390c23ff76682aabd4d0cd419cb61e1df35848ded9fe3f6f673eb72e1c7`
+
 The multi-task model checkpoint is the 403 MB epoch-57 file. The current research
 evaluation scripts first build the network from the nnU-Net checkpoint and then load the
 multi-task state dict; this is why both files are release assets. The GUI only loads
