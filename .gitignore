@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Bundled runtime / local environment
+python_runtime/
+
+# Model weights and datasets are distributed outside git
+*.pth
+*.pt
+*.onnx
+Dataset_BUSI_with_GT/
+BUSBRA/
+BUS-UCLM*/
+BUSI-WHU/
+nnUNet_data/
+BUSI-WHU*/
+data/
+
+# Generated masks / large outputs
+seg_masks/
+seg_masks_*/
+*.zip
+*.rar
+
+# Local/private material
+软著/
+修改/
+audit/
+logs/

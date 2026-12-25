@@ -1,0 +1,25 @@
+{
+  "dataset": "BUS-UCLM",
+  "n_samples": 264,
+  "benign": 174,
+  "malignant": 90,
+  "segmentation": {
+    "dice_mean": 0.7114609555235807,
+    "dice_std": 0.23432778126187356,
+    "dice_benign": 0.724144189381327,
+    "dice_malig": 0.6869400367319382,
+    "dice_below_05": 49
+  },
+  "classification": {
+    "auc": 0.8798850574712643,
+    "accuracy": 0.8068181818181818,
+    "sensitivity": 0.7333333333333333,
+    "specificity": 0.8448275862068966,
+    "precision": 0.7096774193548387,
+    "f1": 0.7213114754098361,
+    "tn": 147,
+    "fp": 27,
+    "fn": 24,
+    "tp": 66
+  }
+}

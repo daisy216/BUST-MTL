@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>乳腺肿瘤超声智能分割诊断系统</title>
+        <style>
+:root {
+    --accent:#236ee8;
+    --accent-soft:#edf4ff;
+    --text-primary:#24334b;
+    --text-secondary:#586b83;
+    --text-muted:#7e8da1;
+    --border:#e3e9f1;
+    --success:#21875f;
+    --warning:#a66b10;
+    --error:#d54757;
+    --bg-secondary:#fff;
+    --bg-tertiary:#f2f5fa
+}
+* {
+    box-sizing:border-box
+}
+body {
+    margin:0;
+    font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;
+    color:var(--text-primary);
+    background:#f0f3f8
+}
+button,input {
+    font:inherit
+}
+button {
+    cursor:pointer
+}
+button:disabled {
+    cursor:not-allowed;
+    opacity:.4
+}
+button:focus-visible {
+    outline:3px solid #90b9fa;
+    outline-offset:3px
+}
+[hidden] {
+    display:none!important
+}
+.app {
+    height:100dvh;
+    min-height:0;
+    display:flex;
+    flex-direction:column
+}
+.app-header {
+    height:72px;
+    padding:0 26px;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+    gap:12px
+}
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px
+}
+.brand-icon {
+    width:38px;
+    height:46px;
+    display:grid;
+    place-items:center;
+    flex-shrink:0
+}
+.brand-icon svg {
+    width:32px;
+    height:44px;
+    display:block
+}
+.brand h1 {
+    font-size:18px;
+    letter-spacing:.5px;
+    margin:0;
+    font-weight:650
+}
+.brand p {
+    font-size:10px;
+    letter-spacing:1.6px;
+    color:var(--text-muted);
+    margin:3px 0 0
+}
+.status {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:var(--text-secondary)
+}
+.status-dot {
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#a7b1c0
+}
+.status-dot.on {
+    background:var(--success)
+}
+.status-dot.off {
+    background:var(--error)
+}
+.status-dot.busy {
+    background:#d5a343;
+    animation:pulse 1.2s infinite
+}
+@keyframes pulse {
+    50% {
+        opacity:.35
+    }
+}
+#device-badge {
+    padding:2px 7px;
+    border-radius:4px;
+    background:#f2f5f9;
+    font-size:10px
+}
+.menu-bar {
+    height:51px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:0 24px;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0
+}
+.menu-btn,.nav-btn,.small-btn {
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:#fff;
+    color:var(--text-primary);
+    padding:7px 12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    white-space:nowrap;
+    transition:background .15s
+}
+.menu-btn {
+    border-color:transparent
+}
+.menu-btn:hover,.nav-btn:hover,.small-btn:hover {
+    background:var(--accent-soft);
+    color:var(--accent);
+    border-color:#cadcf9
+}
+.menu-btn svg {
+    width:16px;
+    height:16px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.6
+}
+.divider {
+    height:20px;
+    width:1px;
+    background:var(--border);
+    margin:0 5px
+}
+.workspace {
+    flex:1;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 400px;
+    gap:18px;
+    padding:20px 24px 16px;
+    max-width:2200px;
+    width:100%;
+    margin:auto
+}
+.viewer {
+    min-width:0;
+    min-height:0;
+    background:#101925;
+    border:1px solid #273346;
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden
+}
+.viewer-head {
+    height:54px;
+    padding:0 18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#182331;
+    border-bottom:1px solid #2a3544;
+    color:#f4f7fc;
+    font-size:13px;
+    flex-shrink:0
+}
+.viewer-title {
+    font-weight:600;
+    white-space:nowrap
+}
+.viewer-head .dot {
+    width:5px;
+    height:5px;
+    background:#7eb1ff;
+    border-radius:50%
+}
+#img-name {
+    margin-left:auto;
+    color:#9baabd;
+    font-size:12px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    max-width:60%
+}
+.stage {
+    flex:1;
+    min-height:0;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(ellipse at center,#182332 0%,#0d1520 80%)
+}
+#seg-img-box {
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px
+}
+#seg-img-box img {
+    display:block;
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+    width:100%;
+    height:100%
+}
+#drop-zone {
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:25px;
+    color:#d9e3f0
+}
+#drop-zone .upload-icon {
+    width:74px;
+    height:74px;
+    border:1px solid #36485f;
+    border-radius:20px;
+    background:#1b2b40;
+    display:grid;
+    place-items:center;
+    margin-bottom:24px;
+    color:#83b0f8
+}
+#drop-zone svg {
+    width:32px;
+    height:32px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.5
+}
+#drop-zone h2 {
+    font-size:21px;
+    font-weight:500;
+    margin:0 0 10px
+}
+#drop-zone p {
+    font-size:13px;
+    color:#92a3b9;
+    margin:0 0 22px
+}
+.actions {
+    display:flex;
+    gap:10px
+}
+.btn {
+    border:1px solid var(--accent);
+    border-radius:6px;
+    background:var(--accent);
+    color:#fff;
+    padding:9px 18px;
+    font-weight:500
+}
+.btn:hover {
+    background:#195dcd
+}
+.btn.secondary {
+    background:#202f43;
+    border-color:#40516a;
+    color:#dbe5f4
+}
+.supported {
+    font-size:11px;
+    color:#71849d;
+    margin-top:22px
+}
+.stage.drag-over {
+    outline:2px dashed #76aaff;
+    outline-offset:-12px
+}
+.drag-hint {
+    display:none;
+    position:absolute;
+    inset:10px;
+    z-index:4;
+    background:#132e51e8;
+    color:#e9f2ff;
+    place-items:center;
+    border:2px dashed #77a8ef;
+    border-radius:6px;
+    pointer-events:none
+}
+.stage.drag-over .drag-hint {
+    display:grid
+}
+.loading-msg {
+    position:absolute;
+    top:15px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#203d60eb;
+    border:1px solid #53759c;
+    border-radius:20px;
+    color:#e8f1ff;
+    font-size:12px;
+    padding:7px 18px;
+    display:flex;
+    gap:9px;
+    align-items:center;
+    pointer-events:none;
+    white-space:nowrap
+}
+.spinner {
+    width:12px;
+    height:12px;
+    border:2px solid #6786ac;
+    border-top-color:#fff;
+    border-radius:50%;
+    animation:spin 1s linear infinite
+}
+@keyframes spin {
+    to {
+        transform:rotate(360deg)
+    }
+}
+.viewer-foot {
+    min-height:43px;
+    background:#182331;
+    border-top:1px solid #2a3544;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:10px 17px;
+    color:#94a5bb;
+    font-size:11px;
+    flex-wrap:wrap
+}
+.legend {
+    display:flex;
+    align-items:center;
+    gap:6px
+}
+.swatch {
+    width:15px;
+    height:3px;
+    border-radius:2px
+}
+.view-mode {
+    margin-right:auto;
+    color:#d5e1ef
+}
+.right-column {
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    gap:14px
+}
+.view-controls {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:16px;
+    flex-shrink:0
+}
+.section-eyebrow {
+    font-size:11px;
+    color:var(--text-muted);
+    letter-spacing:1px;
+    margin:0 0 11px
+}
+.mode-bar {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:7px
+}
+.mode-btn {
+    background:#f5f7fb;
+    color:#65768e;
+    border:1px solid #e7ecf3;
+    border-radius:6px;
+    padding:10px 3px;
+    font-size:13px
+}
+.mode-btn.active {
+    background:var(--accent-soft);
+    border-color:#a8c6f7;
+    color:var(--accent);
+    font-weight:600
+}
+.report-panel {
+    min-height:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:9px;
+    overflow:hidden
+}
+.report-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:15px 18px;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0
+}
+.report-head h2 {
+    font-size:14px;
+    margin:0;
+    font-weight:650
+}
+.report-head span {
+    font-size:10px;
+    color:var(--text-muted);
+    background:#f3f6fa;
+    padding:3px 7px;
+    border-radius:4px
+}
+.report-scroll {
+    overflow-y:auto;
+    padding:16px;
+    scrollbar-width:thin;
+    scrollbar-color:#d2dce9 transparent
+}
+.info-card {
+    border-bottom:1px solid var(--border);
+    padding:0 0 17px;
+    margin:0 0 17px
+}
+.card-title {
+    font-size:12px;
+    font-weight:650;
+    margin-bottom:11px;
+    display:flex;
+    align-items:center;
+    gap:7px
+}
+.card-title:before {
+    content:"";
+    width:3px;
+    height:12px;
+    background:#729ddf;
+    border-radius:2px
+}
+.diagnostic-hero {
+    background:#f6f9fe;
+    border:1px solid #e4edfb;
+    border-radius:7px;
+    padding:13px
+}
+.hero-badge {
+    font-size:11px;
+    color:var(--text-muted);
+    margin-bottom:12px
+}
+.hero-main {
+    display:grid;
+    grid-template-columns:1fr 1px 1fr;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px
+}
+.hero-divider {
+    height:32px;
+    background:#dfe7f1
+}
+.hero-lbl {
+    font-size:11px;
+    color:var(--text-secondary);
+    margin-bottom:5px
+}
+.hero-val {
+    font-size:17px;
+    font-weight:650;
+    overflow-wrap:anywhere
+}
+#d-br {
+    font-size:14px
+}
+.prob-labels {
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    margin-bottom:7px
+}
+.benign {
+    color:var(--success)
+}
+.malignant {
+    color:var(--error)
+}
+.prob-bar-wrapper {
+    display:flex;
+    overflow:hidden;
+    border-radius:3px;
+    background:#e3eaf4;
+    height:6px;
+    margin-bottom:9px
+}
+.prob-track {
+    height:100%;
+    transition:width .2s
+}
+.benign-track {
+    background:#4aa783
+}
+.malignant-track {
+    background:#df6877
+}
+.confidence-row {
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    color:var(--text-secondary)
+}
+.bold-val {
+    font-weight:600
+}
+.card-list {
+    display:flex;
+    flex-direction:column;
+    gap:8px
+}
+.list-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    font-size:12px
+}
+.list-lbl {
+    color:var(--text-secondary)
+}
+.list-val {
+    font-weight:600;
+    font-variant-numeric:tabular-nums
+}
+.card-grid-2x2 {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px
+}
+.grid-cell {
+    background:#f5f7fb;
+    border-radius:5px;
+    padding:9px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:3px
+}
+.cell-lbl {
+    font-size:11px;
+    color:var(--text-secondary)
+}
+.cell-val {
+    font-size:16px;
+    font-weight:600
+}
+.accent-text {
+    color:var(--accent)
+}
+.hint {
+    font-size:11px;
+    color:var(--text-muted);
+    line-height:1.7;
+    margin:0
+}
+.audit-card {
+    margin:0;
+    padding:0;
+    border:0
+}
+.audit-card .list-row {
+    font-size:11px
+}
+.filename-text {
+    max-width:65%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap
+}
+.highlight {
+    color:var(--accent)
+}
+.operation-panel {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:14px 16px;
+    flex-shrink:0
+}
+.nav-bar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:5px
+}
+.nav-btn {
+    padding:6px 11px;
+    font-size:14px;
+    min-width:38px
+}
+.file-count {
+    color:var(--text-secondary);
+    font-size:12px;
+    white-space:nowrap;
+    min-width:52px;
+    text-align:center
+}
+.operation-actions {
+    display:flex;
+    gap:8px;
+    margin-top:11px
+}
+.operation-actions .btn {
+    flex:1;
+    padding:9px 6px
+}
+.small-btn {
+    font-size:12px;
+    padding:8px 11px
+}
+.footer {
+    height:30px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:0 24px;
+    border-top:1px solid var(--border);
+    background:#fff;
+    color:var(--text-muted);
+    font-size:11px
+}
+#footer-text {
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap
+}
+.footer-right {
+    white-space:nowrap
+}
+.file-input {
+    display:none
+}
+.modal-overlay {
+    position:fixed;
+    inset:0;
+    z-index:30;
+    background:#17293d66;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    backdrop-filter:blur(3px)
+}
+.modal-overlay.show {
+    display:flex
+}
+.modal-box {
+    width:540px;
+    max-width:100%;
+    max-height:75vh;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:11px;
+    box-shadow:0 20px 70px #17365633;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden
+}
+.modal-head {
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--border);
+    font-weight:600
+}
+.modal-close {
+    border:0;
+    background:none;
+    font-size:24px;
+    color:var(--text-muted)
+}
+.modal-body {
+    overflow-y:auto;
+    padding:12px
+}
+.modal-item {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 9px;
+    border-radius:5px;
+    margin-bottom:4px
+}
+.modal-item.current {
+    background:var(--accent-soft);
+    color:var(--accent)
+}
+.modal-item:hover {
+    background:#f1f5fb
+}
+.modal-item .idx {
+    font-size:11px;
+    color:var(--text-muted);
+    width:23px
+}
+.modal-item .name {
+    flex:1;
+    text-align:left;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    border:0;
+    background:none;
+    color:inherit
+}
+.gt-tag {
+    font-size:10px;
+    color:var(--success);
+    background:#eaf7f0;
+    padding:2px 5px;
+    border-radius:3px
+}
+.remove-btn {
+    background:none;
+    border:0;
+    color:#9aa8ba;
+    padding:2px 6px;
+    font-size:17px
+}
+.remove-btn:hover {
+    color:var(--error)
+}
+.modal-note {
+    font-size:11px;
+    color:var(--text-muted);
+    padding:10px 20px;
+    border-top:1px solid var(--border)
+}
+@media(min-width:1600px) {
+    .workspace {
+        grid-template-columns:minmax(0,1fr) 440px
+    }
+    .report-scroll {
+        padding:20px
+    }
+    .info-card {
+        padding-bottom:20px;
+        margin-bottom:20px
+    }
+    .list-row {
+        font-size:13px
+    }
+}
+@media(max-width:950px) {
+    .workspace {
+        grid-template-columns:minmax(0,1fr) 340px;
+        padding:12px;
+        gap:12px
+    }
+    .app-header {
+        padding:0 16px
+    }
+    .brand h1 {
+        font-size:16px
+    }
+    .menu-bar {
+        padding:0 12px
+    }
+    .operation-panel {
+        padding:12px
+    }
+    .nav-btn {
+        min-width:32px;
+        padding:6px 8px
+    }
+}
+@media(max-width:700px) {
+    .app {
+        height:auto;
+        min-height:100dvh
+    }
+    .app-header {
+        height:70px
+    }
+    .brand h1 {
+        font-size:14px
+    }
+    .brand p {
+        font-size:8px;
+        letter-spacing:.7px
+    }
+    .brand-icon {
+        display:none
+    }
+    .status {
+        font-size:10px
+    }
+    #device-badge {
+        display:none
+    }
+    .menu-bar {
+        height:auto;
+        min-height:49px;
+        flex-wrap:wrap;
+        padding:7px
+    }
+    .menu-btn {
+        padding:5px 8px;
+        font-size:12px
+    }
+    .workspace {
+        display:flex;
+        flex-direction:column
+    }
+    .viewer {
+        height:55vh;
+        min-height:330px;
+        flex:none
+    }
+    .right-column {
+        gap:12px
+    }
+    .report-scroll {
+        max-height:none
+    }
+    .report-panel {
+        flex:none
+    }
+    .footer-right {
+        display:none
+    }
+    .footer {
+        padding:0 12px
+    }
+    .viewer-head {
+        padding:0 12px
+    }
+    #seg-img-box {
+        padding:12px
+    }
+}
+@media(min-width:701px) {
+    html,body {
+        height:100%;
+        overflow:hidden
+    }
+    .app {
+        height:100vh;
+        height:100dvh;
+        min-height:0;
+        overflow:hidden
+    }
+    .workspace {
+        flex:1 1 0;
+        min-height:0;
+        grid-template-rows:minmax(0,1fr);
+        margin:0 auto
+    }
+    .right-column {
+        display:grid;
+        grid-template-rows:auto minmax(0,1fr) auto;
+        min-width:0;
+        overflow:hidden
+    }
+    .report-panel {
+        min-height:0
+    }
+    .report-scroll {
+        flex:1 1 0;
+        min-height:0;
+        overflow-y:auto;
+        overscroll-behavior:contain
+    }
+}
+@media(min-width:701px) and (max-height:700px) {
+    .app-header {
+        height:60px
+    }
+    .menu-bar {
+        height:44px
+    }
+    .workspace {
+        padding:12px 18px;
+        gap:14px
+    }
+    .right-column {
+        gap:10px
+    }
+    .viewer-head {
+        height:44px
+    }
+    .viewer-foot {
+        min-height:35px;
+        padding:7px 14px
+    }
+    .view-controls {
+        padding:12px 14px
+    }
+    .section-eyebrow {
+        margin-bottom:8px
+    }
+    .mode-btn {
+        padding:8px 3px
+    }
+    .report-head {
+        padding:11px 14px
+    }
+    .report-scroll {
+        padding:14px
+    }
+    .operation-panel {
+        padding:10px 14px
+    }
+    .operation-actions {
+        margin-top:8px
+    }
+    .footer {
+        height:26px
+    }
+}
+@media(min-width:701px) and (max-height:540px) {
+    .app-header {
+        height:52px
+    }
+    .brand-icon {
+        height:39px
+    }
+    .brand-icon svg {
+        height:36px
+    }
+    .brand h1 {
+        font-size:16px
+    }
+    .brand p {
+        font-size:9px
+    }
+    .menu-bar {
+        height:40px
+    }
+    .workspace {
+        padding:8px 12px;
+        gap:10px
+    }
+    .right-column {
+        gap:8px
+    }
+    .viewer-head {
+        height:37px
+    }
+    .view-controls {
+        padding:9px 12px
+    }
+    .section-eyebrow {
+        display:none
+    }
+    .operation-panel {
+        padding:8px 12px
+    }
+}
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <header class="app-header">
+                <div class="brand">
+                    <div class="brand-icon" role="img" aria-label="粉色乳腺癌关爱丝带">
+                        <svg viewBox="0 0 48 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path fill="#b92b60" d="M15 8C20 1 30 1 34 8L32 17C28 11 21 11 16 17Z"/>
+                            <path
+                                fill="#cf386e"
+                                d="M15 8C8 18 18 37 33 56L39 64L41 57L47 59C28 36 17 16 23 10Z"
+                                />
+                            <path fill="#e44984" d="M34 8C42 20 28 44 13 64L10 57L3 59C19 39 32 17 28 10Z"/>
+                            <path
+                                d="M34 9C38 20 26 42 13 59"
+                                fill="none"
+                                stroke="#f17aa6"
+                                stroke-width=".8"
+                                opacity=".65"
+                                />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>乳腺肿瘤超声智能分割诊断系统</h1>
+                        <p>BREAST ULTRASOUND · IMAGE ANALYSIS</p>
+                    </div>
+                </div>
+                <div class="status" role="status">
+                    <span id="status-dot" class="status-dot busy"></span>
+                    <span id="status-text">正在连接</span>
+                    <span id="device-badge">—</span>
+                </div>
+            </header>
+            <nav class="menu-bar" aria-label="主菜单">
+                <button class="menu-btn" onclick="pickFiles()"
+                    ><svg viewBox="0 0 20 20"
+                    ><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 11h5M8 14h5"
+                    /></svg>文件</button>
+                <button class="menu-btn" onclick="document.getElementById('folder-input').click()"
+                    ><svg viewBox="0 0 20 20"
+                    ><path d="M2 5h6l2 2h8v10H2zM2 7V4h6l2 2h6"
+                    /></svg>文件夹</button>
+                <button class="menu-btn" onclick="openModal()"
+                    ><svg viewBox="0 0 20 20"
+                    ><path d="M7 5h10M7 10h10M7 15h10M3 5h1M3 10h1M3 15h1"
+                    /></svg>图像列表 <span id="list-count"
+                    >0</span></button>
+                <span class="divider"></span>
+                <button class="menu-btn" id="btn-gt-load" onclick="pickGT()">加载标注</button>
+                <button class="menu-btn" id="btn-gt-clear" onclick="clearGT()" hidden>移除标注</button>
+                <button class="menu-btn" id="btn-clear" onclick="resetAll()">清空列表</button>
+            </nav>
+            <main class="workspace">
+                <section class="viewer" aria-label="图像展示区">
+                    <div class="viewer-head">
+                        <span class="dot"></span>
+                        <span class="viewer-title">图像展示</span>
+                        <span id="img-name">尚未导入图像</span>
+                    </div>
+                    <div class="stage" id="stage">
+                        <div id="seg-img-box"></div>
+                        <div id="drop-zone">
+                            <div class="upload-icon">
+                                <svg viewBox="0 0 32 32">
+                                    <path d="M6 21v5h20v-5M16 22V6m-6 6 6-6 6 6"/>
+                                </svg>
+                            </div>
+                            <h2>导入超声图像，开始分析</h2>
+                            <p>将图像或文件夹拖放至此处，也可点击下方按钮导入</p>
+                            <div class="actions">
+                                <button class="btn" onclick="pickFiles()">选择文件</button>
+                                <button
+                                    class="btn secondary"
+                                    onclick="document.getElementById('folder-input').click()"
+                                    >选择文件夹</button>
+                            </div>
+                            <div class="supported">支持 PNG / JPG / JPEG / BMP · 同名 _mask 图像自动配对为参考标注</div>
+                        </div>
+                        <div class="loading-msg" id="img-loading" hidden>
+                            <span class="spinner"></span>
+                            <span>正在分析图像…</span>
+                        </div>
+                        <div class="drag-hint">释放以导入图像或文件夹</div>
+                    </div>
+                    <div class="viewer-foot">
+                        <span id="view-name" class="view-mode">等待导入</span>
+                        <span id="legend-pred" class="legend" hidden><i class="swatch" id="pred-swatch" style="background:#ff0000"></i>预测轮廓</span>
+                        <span id="legend-gt" class="legend" hidden><i class="swatch" style="background:#4caf50"></i>参考标注</span>
+                        <span id="image-position">0 张图像</span>
+                    </div>
+                </section>
+                <aside class="right-column">
+                    <section class="view-controls" aria-label="显示控制">
+                        <p class="section-eyebrow">图像显示</p>
+                        <div class="mode-bar">
+                            <button
+                                class="mode-btn"
+                                id="btn-pred"
+                                onclick="togglePred()"
+                                title="显示或隐藏预测轮廓（P）"
+                                >预测</button>
+                            <button class="mode-btn" id="btn-gt" onclick="toggleGT()" title="显示或隐藏参考标注（G）">GT</button>
+                            <button
+                                class="mode-btn"
+                                id="btn-heat"
+                                onclick="switchMode('heatmap')"
+                                title="分割概率热力图（2）"
+                                >热力图</button>
+                            <button
+                                class="mode-btn"
+                                id="btn-raw"
+                                onclick="switchMode('raw')"
+                                title="显示原始图像（3）"
+                                >原图</button>
+                        </div>
+                    </section>
+                    <section class="report-panel" aria-label="诊断评估报告">
+                        <div class="report-head">
+                            <h2>诊断评估报告</h2>
+                            <span id="inference-time">等待分析</span>
+                        </div>
+                        <div class="report-scroll">
+                            <div class="info-card diagnostic-hero">
+                                <div class="hero-badge" id="bar-diag">等待推理</div>
+                                <div class="hero-main">
+                                    <div class="hero-item">
+                                        <div class="hero-lbl">分类分析结果</div>
+                                        <div class="hero-val text-gradient" id="d-diag">—</div>
+                                    </div>
+                                    <div class="hero-divider"></div>
+                                    <div class="hero-item">
+                                        <div class="hero-lbl">BI-RADS 参考分级</div>
+                                        <div class="hero-val" id="d-br">—</div>
+                                    </div>
+                                </div>
+                                <div class="probability-container">
+                                    <div class="prob-labels">
+                                        <span class="prob-lbl benign">良性 <span id="bar-prob-ben">—</span></span>
+                                        <span class="prob-lbl malignant">恶性 <span id="bar-prob-mal">—</span></span>
+                                    </div>
+                                    <div class="prob-bar-wrapper">
+                                        <div id="bar-benign" class="prob-track benign-track"></div>
+                                        <div id="bar-malig" class="prob-track malignant-track"></div>
+                                    </div>
+                                    <div class="confidence-row">
+                                        <span>模型置信度</span>
+                                        <span id="d-conf" class="bold-val">—</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display:none">
+                                <div id="d-prob-mal">—</div>
+                                <div id="d-prob-ben">—</div>
+                            </div>
+                            <div class="info-card">
+                                <div class="card-title">
+            病灶形态学数据
+          </div>
+                                <div class="card-list">
+                                    <div class="list-row">
+                                        <span class="list-lbl">病灶面积</span>
+                                        <span class="list-val" id="d-area">—</span>
+                                    </div>
+                                    <div class="list-row">
+                                        <span class="list-lbl">病灶周长</span>
+                                        <span class="list-val" id="d-perim">—</span>
+                                    </div>
+                                    <div class="list-row">
+                                        <span class="list-lbl">等效直径</span>
+                                        <span class="list-val" id="d-diam">—</span>
+                                    </div>
+                                    <div class="list-row">
+                                        <span class="list-lbl">病灶轴比</span>
+                                        <span class="list-val" id="d-ar">—</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <div class="card-title">
+                                    <span id="sect-seg">参考标注评估</span>
+                                </div>
+                                <p id="metrics-hint" class="hint">加载参考标注后，可查看分割一致性指标。</p>
+                                <div class="card-grid-2x2" id="metrics-grid" hidden>
+                                    <div class="grid-cell">
+                                        <span class="cell-lbl">Dice 系数</span>
+                                        <span class="cell-val accent-text" id="d-dice">—</span>
+                                    </div>
+                                    <div class="grid-cell">
+                                        <span class="cell-lbl">IoU 交并比</span>
+                                        <span class="cell-val accent-text" id="d-iou">—</span>
+                                    </div>
+                                    <div class="grid-cell">
+                                        <span class="cell-lbl">灵敏度 (Sens)</span>
+                                        <span class="cell-val" id="d-sens">—</span>
+                                    </div>
+                                    <div class="grid-cell">
+                                        <span class="cell-lbl">特异度 (Spec)</span>
+                                        <span class="cell-val" id="d-spec">—</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="info-card audit-card">
+                                <div class="card-list">
+                                    <div class="list-row">
+                                        <span class="list-lbl">算法推理耗时</span>
+                                        <span class="list-val highlight" id="d-time">—</span>
+                                    </div>
+                                    <div class="list-row">
+                                        <span class="list-lbl">当前处理文件</span>
+                                        <span class="list-val filename-text" id="d-file" title="—">—</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="operation-panel" aria-label="图像操作">
+                        <div class="nav-bar">
+                            <button
+                                class="nav-btn"
+                                id="nav-first"
+                                onclick="navFirst()"
+                                title="第一张（Home）"
+                                aria-label="第一张"
+                                >|‹</button>
+                            <button
+                                class="nav-btn"
+                                id="nav-prev"
+                                onclick="navPrev()"
+                                title="上一张（←）"
+                                aria-label="上一张"
+                                >‹</button>
+                            <span class="file-count" id="nav-info">0 / 0</span>
+                            <button
+                                class="nav-btn"
+                                id="nav-next"
+                                onclick="navNext()"
+                                title="下一张（→）"
+                                aria-label="下一张"
+                                >›</button>
+                            <button
+                                class="nav-btn"
+                                id="nav-last"
+                                onclick="navLast()"
+                                title="最后一张（End）"
+                                aria-label="最后一张"
+                                >›|</button>
+                        </div>
+                        <div class="operation-actions">
+                            <button
+                                class="btn"
+                                id="btn-analyze"
+                                onclick="predictCurrent()"
+                                title="分析当前图像（Enter）"
+                                >开始分析</button>
+                            <button class="small-btn" id="btn-delete" onclick="removeCurrent()">删除当前</button>
+                        </div>
+                    </section>
+                </aside>
+            </main>
+            <footer class="footer">
+                <span id="footer-text" role="status" aria-live="polite">正在连接分析服务…</span>
+                <span class="footer-right">← → 切换图像 · Enter 分析 · 1 / 2 / 3 切换视图</span>
+            </footer>
+        </div>
+        <input type="file" class="file-input" id="file-input" accept=".png,.jpg,.jpeg,.bmp" multiple>
+        <input type="file" class="file-input" id="folder-input" webkitdirectory multiple>
+        <input type="file" class="file-input" id="gt-input" accept=".png,.jpg,.jpeg,.bmp">
+        <div class="modal-overlay" id="modal-overlay">
+            <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <div class="modal-head">
+                    <span id="modal-title">图像列表 · <span id="modal-count">0</span> 张</span>
+                    <button class="modal-close" id="modal-close" onclick="closeModal()" aria-label="关闭">×</button>
+                </div>
+                <div class="modal-body" id="modal-body"></div>
+                <div class="modal-note">选择图像进行分析；删除和清空仅移除本次导入记录。</div>
+            </section>
+        </div>
+        <script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+let ws = null,
+    fileEntries = [],
+    currentIdx = -1,
+    currentResult = null;
+let currentMode = 'contours',
+    showPred = true,
+    showGT = true,
+    modelReady = false,
+    pending = null,
+    wantPrediction = false;
+let requestTimer = null,
+    reconnectTimer = null,
+    modalFocus = null;
+const currentEntry = () => fileEntries[currentIdx];
+function setFooter(t) {
+    $('footer-text').textContent = t;
+}
+function updateStatus(cls, t) {
+    $('status-text').textContent = t;
+    $('status-dot').className = 'status-dot ' + cls;
+}
+function busy(on) {
+    $('img-loading').hidden = !on;
+}
+function connected() {
+    return ws && ws.readyState === WebSocket.OPEN;
+}
+function connect() {
+    if (location.protocol === 'file:') {
+        updateStatus('off', '未连接服务');
+        setFooter('当前为本地文件预览。替换主页面并通过启动程序访问后，可使用模型分析。');
+        refreshControls();
+        return;
+    }
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = () => {
+        updateStatus('busy', '检查模型');
+        ws.send(JSON.stringify({
+            type: 'status'
+        }));
+    };
+    ws.onmessage = m => {
+        let d;
+        try {
+            d = JSON.parse(m.data);
+        } catch {
+            setFooter('服务返回的数据无法解析，请重新分析。');
+            return;
+        }
+        if (d.type === 'status') {
+            modelReady = !!d.model_loaded;
+            $('device-badge').textContent = d.device || (d.gpu ? 'GPU' : 'CPU');
+            updateStatus(modelReady ? 'on' : 'off', modelReady ? '分析服务就绪' : '模型未就绪');
+            setFooter(modelReady ? '分析服务已就绪，请导入超声图像。' : '服务已连接，但模型尚未就绪。');
+            refreshControls();
+            if (modelReady && wantPrediction) dispatchPrediction();
+            return;
+        }
+        if (d.type !== 'predict_result' && d.type !== 'error') return;
+        const done = pending;
+        pending = null;
+        clearTimeout(requestTimer);
+        if (d.type === 'predict_result' && done && done.entry === currentEntry() && done.gt === currentEntry()?.gtData) {
+            currentResult = d;
+            updateAll(d);
+            setFooter('分析完成：' + d.image + ' · ' + d.inference_time_ms + ' ms' + (d.has_gt ? ' · 含参考标注' : ''));
+        } else if (d.type === 'error') {
+            setFooter('分析失败：' + d.message);
+        }
+        busy(false);
+        refreshControls();
+        if (wantPrediction) dispatchPrediction();
+    };
+    ws.onclose = () => {
+        modelReady = false;
+        pending = null;
+        clearTimeout(requestTimer);
+        busy(false);
+        updateStatus('off', '连接已断开');
+        setFooter('分析服务连接已断开，正在尝试重新连接…');
+        refreshControls();
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connect, 3000);
+    };
+    ws.onerror = () => updateStatus('off', '连接异常');
+}
+function refreshControls() {
+    const e = currentEntry(),
+        has = !!e;
+    $('list-count').textContent = fileEntries.length;
+    $('nav-info').textContent = has ? currentIdx + 1 + ' / ' + fileEntries.length : '0 / 0';
+    $('image-position').textContent = has ? currentIdx + 1 + ' / ' + fileEntries.length + ' 张' : '0 张图像';
+    $('nav-first').disabled = $('nav-prev').disabled = !has || currentIdx === 0;
+    $('nav-next').disabled = $('nav-last').disabled = !has || currentIdx === fileEntries.length - 1;
+    $('btn-analyze').disabled = !has || !modelReady || !connected() || !!pending;
+    $('btn-analyze').textContent = pending ? '分析中…' : currentResult ? '重新分析' : '开始分析';
+    $('btn-delete').disabled = $('btn-clear').disabled = !has;
+    $('btn-gt-load').disabled = !has;
+    $('btn-gt-load').hidden = !!e?.gtData;
+    $('btn-gt-clear').hidden = !e?.gtData;
+    updateModeButtons();
+}
+function pickFiles() {
+    $('file-input').click();
+}
+function pickGT() {
+    if (currentEntry()) $('gt-input').click();
+}
+function readFileAsBase64(f) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('文件读取失败：' + f.name));
+        reader.readAsDataURL(f);
+    });
+}
+async function handleFiles(files) {
+    if (!files?.length) return;
+    try {
+        setFooter('正在读取 ' + files.length + ' 个文件…');
+        const valid = [...files].filter(f => /\.(png|jpe?g|bmp)$/i.test(f.name));
+        const key = f => (f.webkitRelativePath || f._relativePath || f.name).replace(/\\/g, '/').replace(/\.(png|jpe?g|bmp)$/i, '');
+        const masks = new Map(valid.filter(f => /_mask\.(png|jpe?g|bmp)$/i.test(f.name)).map(f => [
+            key(f).replace(/_mask$/i, ''), 
+            f
+        ]));
+        const entries = [];
+        for (const f of valid.filter(f => !/_mask(?:_\d+)?\.(png|jpe?g|bmp)$/i.test(f.name))) {
+            const e = {
+                name: f.name,
+                data: await readFileAsBase64(f)
+            };
+            const gt = masks.get(key(f));
+            if (gt) {
+                e.gtName = gt.name;
+                e.gtData = await readFileAsBase64(gt);
+            }
+            entries.push(e);
+        }
+        if (!entries.length) {
+            setFooter('未找到有效原始图像，请选择 PNG、JPG 或 BMP 图像。');
+            return;
+        }
+        const start = fileEntries.length;
+        fileEntries.push(...entries);
+        currentIdx = start;
+        predictCurrent();
+    } catch (e) {
+        setFooter(e.message);
+    } finally {
+        $('file-input').value = '';
+        $('folder-input').value = '';
+    }
+}
+function clearReport() {
+    for (const id of [
+        'd-diag', 
+        'd-br', 
+        'bar-prob-ben', 
+        'bar-prob-mal', 
+        'd-conf', 
+        'd-prob-mal', 
+        'd-prob-ben', 
+        'd-area', 
+        'd-perim', 
+        'd-diam', 
+        'd-ar', 
+        'd-dice', 
+        'd-iou', 
+        'd-sens', 
+        'd-spec', 
+        'd-time', 
+        'd-file'
+    ]) {
+        $(id).textContent = '—';
+        $(id).style.color = '';
+    }
+    $('d-file').title = '—';
+    $('bar-diag').textContent = '等待分析';
+    $('bar-diag').style.color = '';
+    $('bar-benign').style.width = $('bar-malig').style.width = '0%';
+    $('inference-time').textContent = '等待分析';
+    $('sect-seg').textContent = '参考标注评估';
+    $('metrics-grid').hidden = true;
+    $('metrics-hint').hidden = false;
+    $('metrics-hint').textContent = currentEntry()?.gtData ? '分析完成后显示与参考标注的一致性指标。' : '加载参考标注后，可查看分割一致性指标。';
+}
+function setImage(src) {
+    const img = new Image();
+    img.alt = '当前超声图像';
+    img.src = src;
+    $('seg-img-box').replaceChildren(img);
+}
+function predictCurrent() {
+    const e = currentEntry();
+    if (!e) return;
+    currentResult = null;
+    clearReport();
+    $('drop-zone').hidden = true;
+    $('img-name').textContent = e.name;
+    setImage(e.data);
+    $('view-name').textContent = '原始图像 · 待分析';
+    $('legend-pred').hidden = $('legend-gt').hidden = true;
+    wantPrediction = true;
+    refreshModal();
+    refreshControls();
+    dispatchPrediction();
+}
+function dispatchPrediction() {
+    if (!wantPrediction || !currentEntry()) return;
+    if (pending) {
+        busy(true);
+        return;
+    }
+    if (!connected() || !modelReady) {
+        busy(false);
+        setFooter('图像已加载，分析服务尚未就绪；连接恢复后将自动分析。');
+        return;
+    }
+    const e = currentEntry();
+    wantPrediction = false;
+    pending = {
+        entry: e,
+        gt: e.gtData
+    };
+    busy(true);
+    refreshControls();
+    const msg = {
+        type: 'predict_base64',
+        image_name: e.name,
+        image_base64: e.data
+    };
+    if (e.gtData) msg.gt_mask_base64 = e.gtData;
+    ws.send(JSON.stringify(msg));
+    setFooter('正在分析：' + e.name);
+    requestTimer = setTimeout(() => {
+        setFooter('分析响应超时，正在重新连接服务…');
+        wantPrediction = false;
+        ws.close();
+    }, 180000);
+}
+function resetAll() {
+    fileEntries = [];
+    currentIdx = -1;
+    currentResult = null;
+    wantPrediction = false;
+    showPred = true;
+    showGT = true;
+    currentMode = 'contours';
+    clearReport();
+    $('seg-img-box').replaceChildren();
+    $('drop-zone').hidden = false;
+    $('img-name').textContent = '尚未导入图像';
+    $('view-name').textContent = '等待导入';
+    $('legend-pred').hidden = $('legend-gt').hidden = true;
+    busy(false);
+    refreshControls();
+    refreshModal();
+    closeModal();
+    setFooter('已清空本次导入记录。');
+}
+async function loadGTForCurrent(files) {
+    const e = currentEntry();
+    if (!e || !files?.length) return;
+    try {
+        const f = files[0];
+        const data = await readFileAsBase64(f);
+        if (!fileEntries.includes(e)) return;
+        e.gtName = f.name;
+        e.gtData = data;
+        if (e === currentEntry()) predictCurrent();
+    } catch (err) {
+        setFooter('参考标注加载失败：' + err.message);
+    } finally {
+        $('gt-input').value = '';
+    }
+}
+function clearGT() {
+    const e = currentEntry();
+    if (!e) return;
+    delete e.gtName;
+    delete e.gtData;
+    predictCurrent();
+}
+function selectFile(i) {
+    if (i < 0 || i >= fileEntries.length) return;
+    currentIdx = i;
+    predictCurrent();
+}
+function navFirst() {
+    if (currentIdx > 0) selectFile(0);
+}
+function navPrev() {
+    if (currentIdx > 0) selectFile(currentIdx - 1);
+}
+function navNext() {
+    if (currentIdx < fileEntries.length - 1) selectFile(currentIdx + 1);
+}
+function navLast() {
+    if (currentIdx < fileEntries.length - 1) selectFile(fileEntries.length - 1);
+}
+function removeCurrent() {
+    if (currentEntry()) removeFile(currentIdx);
+}
+function removeFile(i) {
+    const before = currentEntry();
+    fileEntries.splice(i, 1);
+    if (!fileEntries.length) {
+        resetAll();
+        return;
+    }
+    currentIdx = fileEntries.includes(before) ? fileEntries.indexOf(before) : Math.min(i, fileEntries.length - 1);
+    if (before !== currentEntry()) predictCurrent();else {
+        refreshModal();
+        refreshControls();
+    }
+}
+function updateAll(d) {
+    $('inference-time').textContent = d.inference_time_ms + ' ms';
+    const color = d.cls_pred === 1 ? 'var(--error)' : 'var(--success)';
+    $('d-diag').textContent = d.cls_pred === 1 ? '恶性倾向' : '良性倾向';
+    $('d-diag').style.color = color;
+    $('bar-diag').textContent = '模型分类 · ' + d.diagnosis;
+    $('bar-diag').style.color = color;
+    const pm = (d.cls_prob * 100).toFixed(1),
+        pb = ((1 - d.cls_prob) * 100).toFixed(1);
+    $('bar-benign').style.width = pb + '%';
+    $('bar-malig').style.width = pm + '%';
+    $('bar-prob-ben').textContent = $('d-prob-ben').textContent = pb + '%';
+    $('bar-prob-mal').textContent = $('d-prob-mal').textContent = pm + '%';
+    $('d-br').textContent = d.birads.grade + ' · ' + d.birads.label;
+    const conf = Math.max(d.cls_prob, 1 - d.cls_prob);
+    $('d-conf').textContent = (conf * 100).toFixed(0) + '% · ' + (conf > .9 ? '高' : conf > .7 ? '中' : '低');
+    $('metrics-grid').hidden = !d.metrics;
+    $('metrics-hint').hidden = !!d.metrics;
+    if (d.metrics) for (const [id, k] of [
+        [
+        'd-dice', 
+        'dice'
+    ], 
+        [
+        'd-iou', 
+        'iou'
+    ], 
+        [
+        'd-sens', 
+        'sensitivity'
+    ], 
+        [
+        'd-spec', 
+        'specificity'
+    ]
+    ]) $(id).textContent = d.metrics[k].toFixed(4);
+    $('d-time').textContent = d.inference_time_ms + ' ms';
+    $('d-file').textContent = d.image;
+    $('d-file').title = d.image;
+    for (const [id, k, digits, unit] of [
+        [
+        'd-area', 
+        'area_cm2', 
+        2, 
+        ' cm²'
+    ], 
+        [
+        'd-perim', 
+        'perimeter_cm', 
+        2, 
+        ' cm'
+    ], 
+        [
+        'd-diam', 
+        'equivalent_diameter_cm', 
+        2, 
+        ' cm'
+    ], 
+        [
+        'd-ar', 
+        'aspect_ratio', 
+        3, 
+        ''
+    ]
+    ]) $(id).textContent = d.morphology[k].toFixed(digits) + unit;
+    applySegMode(currentMode, d);
+}
+function applySegMode(mode, d = currentResult) {
+    currentMode = mode;
+    updateModeButtons();
+    if (!d) {
+        if (currentEntry()) setImage(currentEntry().data);
+        return;
+    }
+    let src = d.image_base64,
+        label = '原始图像';
+    const gt = showGT && d.has_gt;
+    if (mode === 'heatmap') {
+        src = d.seg_heatmap_base64;
+        label = '分割概率热力图';
+    } else if (mode === 'contours') {
+        if (showPred && gt) {
+            src = d.seg_overlay_base64;
+            label = '预测轮廓 + 参考标注';
+        } else if (showPred) {
+            src = d.seg_pred_only_base64 || d.seg_overlay_base64;
+            label = '预测轮廓';
+        } else if (gt) {
+            src = d.seg_gt_only_base64 || d.image_base64;
+            label = '参考标注';
+        }
+    }
+    setImage(src || d.image_base64);
+    $('view-name').textContent = label;
+    $('legend-pred').hidden = !(mode === 'contours' && showPred);
+    $('legend-gt').hidden = !(mode === 'contours' && gt);
+    $('pred-swatch').style.background = gt || !d.seg_pred_only_base64 ? '#ff0000' : '#2196f3';
+}
+function switchMode(mode) {
+    applySegMode(mode);
+}
+function togglePred() {
+    showPred = currentMode === 'contours' ? !showPred : true;
+    applySegMode('contours');
+}
+function toggleGT() {
+    if (!currentEntry()?.gtData) return;
+    showGT = currentMode === 'contours' ? !showGT : true;
+    applySegMode('contours');
+}
+function updateModeButtons() {
+    const ready = !!currentResult;
+    for (const [id, on] of [
+        [
+        'btn-pred', 
+        showPred && currentMode === 'contours'
+    ], 
+        [
+        'btn-gt', 
+        showGT && currentMode === 'contours' && !!currentEntry()?.gtData
+    ], 
+        [
+        'btn-heat', 
+        currentMode === 'heatmap'
+    ], 
+        [
+        'btn-raw', 
+        currentMode === 'raw'
+    ]
+    ]) {
+        $(id).classList.toggle('active', on && ready);
+        $(id).setAttribute('aria-pressed', String(on && ready));
+        $(id).disabled = id === 'btn-raw' ? !currentEntry() : !ready || id === 'btn-gt' && !currentResult?.has_gt;
+    }
+}
+function openModal() {
+    modalFocus = document.activeElement;
+    refreshModal();
+    $('modal-overlay').classList.add('show');
+    $('modal-close').focus();
+}
+function closeModal() {
+    $('modal-overlay').classList.remove('show');
+    if (modalFocus?.isConnected) modalFocus.focus();
+    modalFocus = null;
+}
+function refreshModal() {
+    $('modal-count').textContent = fileEntries.length;
+    const body = $('modal-body');
+    body.replaceChildren();
+    fileEntries.forEach((e, i) => {
+        const row = document.createElement('div');
+        row.className = 'modal-item' + (i === currentIdx ? ' current' : '');
+        const idx = document.createElement('span');
+        idx.className = 'idx';
+        idx.textContent = i + 1;
+        const name = document.createElement('button');
+        name.className = 'name';
+        name.textContent = e.name;
+        name.title = e.name;
+        name.onclick = () => {
+            selectFile(i);
+            closeModal();
+        };
+        row.append(idx, name);
+        if (e.gtData) {
+            const tag = document.createElement('span');
+            tag.className = 'gt-tag';
+            tag.textContent = 'GT';
+            row.append(tag);
+        }
+        const del = document.createElement('button');
+        del.className = 'remove-btn';
+        del.textContent = '×';
+        del.title = '移除 ' + e.name;
+        del.setAttribute('aria-label', del.title);
+        del.onclick = () => removeFile(i);
+        row.append(del);
+        body.append(row);
+    });
+    if (!fileEntries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = '暂无图像，请先导入文件或文件夹。';
+        body.append(empty);
+    }
+}
+$('file-input').onchange = e => handleFiles(e.target.files);
+$('folder-input').onchange = e => handleFiles(e.target.files);
+$('gt-input').onchange = e => loadGTForCurrent(e.target.files);
+$('modal-overlay').onclick = e => {
+    if (e.target === $('modal-overlay')) closeModal();
+};
+let dragDepth = 0;
+const stage = $('stage');
+stage.addEventListener('dragenter', e => {
+    e.preventDefault();
+    dragDepth++;
+    stage.classList.add('drag-over');
+});
+stage.addEventListener('dragover', e => e.preventDefault());
+stage.addEventListener('dragleave', () => {
+    if (--dragDepth <= 0) {
+        dragDepth = 0;
+        stage.classList.remove('drag-over');
+    }
+});
+async function readEntry(entry, prefix = '') {
+    if (entry.isFile) {
+        const f = await new Promise((resolve, reject) => entry.file(resolve, reject));
+        f._relativePath = prefix + f.name;
+        return [f];
+    }
+    if (entry.isDirectory) {
+        const reader = entry.createReader();
+        let entries = [],
+            batch;
+        do {
+            batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+            entries.push(...batch);
+        } while (batch.length);
+        return (await Promise.all(entries.map(e => readEntry(e, prefix + entry.name + '/')))).flat();
+    }
+    return [];
+}
+stage.addEventListener('drop', async e => {
+    e.preventDefault();
+    dragDepth = 0;
+    stage.classList.remove('drag-over');
+    const items = [...(e.dataTransfer.items || [])];
+    const fallback = [...e.dataTransfer.files];
+    try {
+        const jobs = items.map(item => {
+            const entry = item.webkitGetAsEntry?.();
+            return entry ? readEntry(entry) : Promise.resolve(item.getAsFile() ? [
+                item.getAsFile()
+            ] : [
+            ]);
+        });
+        const files = (await Promise.all(jobs)).flat();
+        await handleFiles(files.length ? files : fallback);
+    } catch (err) {
+        setFooter('拖放导入失败：' + err.message);
+    }
+});
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        closeModal();
+        return;
+    }
+    if ($('modal-overlay').classList.contains('show')) {
+        if (e.key === 'Tab') {
+            const els = [...$('modal-overlay').querySelectorAll('button:not(:disabled)')];
+            const first = els[0],
+                last = els.at(-1);
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+        return;
+    }
+    if (e.target.matches('input,textarea,select') || e.target.isContentEditable || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Enter' && e.target.closest('button')) return;
+    const actions = {
+        ArrowLeft: navPrev,
+        ArrowRight: navNext,
+        Home: navFirst,
+        End: navLast,
+        Enter: () => {
+            if (!pending) predictCurrent();
+        },
+        '1': () => switchMode('contours'),
+        '2': () => switchMode('heatmap'),
+        '3': () => switchMode('raw'),
+        p: togglePred,
+        g: toggleGT
+    };
+    if (actions[e.key]) {
+        e.preventDefault();
+        actions[e.key]();
+    }
+});
+clearReport();
+refreshControls();
+connect();
+        </script>
+    </body>
+</html>

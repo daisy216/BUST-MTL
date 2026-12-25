@@ -1,0 +1,25 @@
+{
+  "dataset": "BUSI-WHU",
+  "n_samples": 927,
+  "benign": 560,
+  "malignant": 367,
+  "segmentation": {
+    "dice_mean": 0.8343604640600829,
+    "dice_std": 0.15966787993671394,
+    "dice_benign": 0.8352650050513644,
+    "dice_malig": 0.8329802380243398,
+    "dice_below_05": 44
+  },
+  "classification": {
+    "auc": 0.7526761385753211,
+    "accuracy": 0.6925566343042071,
+    "sensitivity": 0.44686648501362397,
+    "specificity": 0.8535714285714285,
+    "precision": 0.6666666666666666,
+    "f1": 0.5350734094616639,
+    "tn": 478,
+    "fp": 82,
+    "fn": 203,
+    "tp": 164
+  }
+}
