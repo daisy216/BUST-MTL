@@ -9,7 +9,7 @@ external sets; six-view MS-TTA (0.85/1.00/1.15 × original/flipped).
 | `busi_evaluation_ms_thr50.json` | BUSI main result at 0.50: metrics, scans, per-sample records (Dice 0.703566; high-Dice FN 41/82; low-Dice correct 80/131) | yes (647) |
 | `busi_evaluation_ms_thr44_sensitivity.json` | BUSI post-hoc 0.44 sensitivity run (Dice 0.703923; high-Dice FN 43/82; low-Dice correct 83/135; classification/AUC identical) | yes (647) |
 | `busi_evaluation_uclm.json` | BUS-UCLM aggregate: Dice 0.7115; AUC 0.8799; Acc 0.8068; Sens 0.7333; Spec 0.8448; PPV 0.7097; F1 0.7213 | no |
-| `busi_evaluation_busiwu.json` | BUSI-WHU aggregate: Dice 0.8344; AUC 0.7527; Acc 0.6926; Sens 0.4469; Spec 0.8536; PPV 0.5349; F1 0.5351 | no |
+| `busi_evaluation_busiwu.json` | BUSI-WHU aggregate: Dice 0.8344; AUC 0.7527; Acc 0.6926; Sens 0.4469; Spec 0.8536; PPV 0.667; F1 0.535 | no |
 | `training_history.json` | 100 epochs: train/val loss, training-time soft Dice, validation accuracy; best checkpoint epoch 57 | n/a |
 
 Notes:
