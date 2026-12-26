@@ -103,9 +103,10 @@ Notes:
 | Segmentation | 0.50 for BUSI, BUS-UCLM and BUSI-WHU | 0.44 post-hoc on BUSI (Table 3); GUI 0.50 |
 | Classification | 0.50 | GUI 0.50 |
 
-At 0.44 the BUSI Dice is 0.7039 vs 0.7036 at 0.50; classification is unchanged because
-the classification head does not use the mask. The main table uses 0.50 for all three
-cohorts. The GUI also uses 0.50 but performs one forward pass.
+At 0.44 the BUSI Dice is 0.7039 vs 0.7036 at 0.50; high-Dice FN is 43/82 (52.4%) vs
+41/82 (50.0%); low-Dice correct is 83/135 (61.5%) vs 80/131 (61.1%); classification/AUC
+is unchanged because the classification head does not use the mask. The main table uses
+0.50 for all three cohorts. The GUI also uses 0.50 but performs one forward pass.
 
 ## 5. Output files and schema
 
@@ -157,7 +158,8 @@ use aggregate metrics and per-image BUSI only.
   with `tools/join_release.py`.
 - UCLM and BUSI-WHU per-image records are not included; only aggregate JSONs.
 - The released results are the ones in `results/`:
-  `busi_evaluation_ms_thr50.json`, `busi_evaluation_uclm.json`,
+  `busi_evaluation_ms_thr50.json` (main 0.50), `busi_evaluation_ms_thr44_sensitivity.json`
+  (post-hoc 0.44, Table 3), `busi_evaluation_uclm.json`,
   `busi_evaluation_busiwu.json`, `training_history.json`.
 - External images were never used for training, model selection, threshold selection or
   calibration. BUSI, BUS-UCLM and BUSI-WHU contain duplicate or near-duplicate images and

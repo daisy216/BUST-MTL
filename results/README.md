@@ -6,17 +6,23 @@ external sets; six-view MS-TTA (0.85/1.00/1.15 × original/flipped).
 
 | File | Content | Per-image? |
 |---|---|---|
-| `busi_evaluation_ms_thr50.json` | BUSI main result: metrics, threshold/seg-threshold scans, per-sample records | yes (647) |
+| `busi_evaluation_ms_thr50.json` | BUSI main result at 0.50: metrics, scans, per-sample records (Dice 0.703566; high-Dice FN 41/82; low-Dice correct 80/131) | yes (647) |
+| `busi_evaluation_ms_thr44_sensitivity.json` | BUSI post-hoc 0.44 sensitivity run (Dice 0.703923; high-Dice FN 43/82; low-Dice correct 83/135; classification/AUC identical) | yes (647) |
 | `busi_evaluation_uclm.json` | BUS-UCLM aggregate: Dice 0.7115; AUC 0.8799; Acc 0.8068; Sens 0.7333; Spec 0.8448; PPV 0.7097; F1 0.7213 | no |
 | `busi_evaluation_busiwu.json` | BUSI-WHU aggregate: Dice 0.8344; AUC 0.7527; Acc 0.6926; Sens 0.4469; Spec 0.8536; PPV 0.5349; F1 0.5351 | no |
 | `training_history.json` | 100 epochs: train/val loss, training-time soft Dice, validation accuracy; best checkpoint epoch 57 | n/a |
 
 Notes:
 
-- `busi_evaluation_ms_thr50.json` is the 0.50 re-run used for the paper's main Table 2;
+- `busi_evaluation_ms_thr50.json` is the 0.50 run used for the paper's main Table 2;
   its `config.tta` field is `false` for historical reasons, but the code path is six-view
   MS-TTA (three scales × flip). The `seg_threshold` / `classification` values in this file
-  are at 0.50.
+  are at 0.50. This file was corrected on 2026-12-27: the earlier checked-in copy was the
+  0.44 sensitivity run; it is now preserved as `busi_evaluation_ms_thr44_sensitivity.json`.
+- The 0.44 sensitivity run (`busi_evaluation_ms_thr44_sensitivity.json`) is retained for
+  Table 3 only; it is not the main result. BUSI Dice is 0.703923 at 0.44 vs 0.703566 at
+  0.50; classification metrics/AUC are identical because the classification head does not
+  use the segmentation mask.
 - BUS-UCLM / BUSI-WHU were evaluated with 0.50 segmentation threshold; the 0.44 value
   applies only to the BUSI post-hoc sensitivity analysis in the paper (Table 3).
 - Internal validation numbers are training-time soft Dice (batch-averaged) and accuracy;
@@ -24,7 +30,8 @@ Notes:
 - No per-image JSON is provided for BUS-UCLM or BUSI-WHU: the original label/COCO
   annotation files are not redistributed, and the released evaluation scripts only emit
   aggregate metrics for those cohorts.
-- The paper's weighted mean is sample-size-weighted and is not a pooled AUC.
+- The paper's weighted mean is sample-size-weighted and is not a pooled AUC. Table 2
+  weighted PPV/F1 are .682/.602; a pooled micro-average gives .683/.601 (footnote in the paper).
 
 Reproduce (after placing data and the checkpoint as in `docs/EVALUATION.md`):
 

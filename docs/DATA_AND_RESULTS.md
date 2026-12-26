@@ -53,12 +53,14 @@ repository; download them from the original sources under their licenses.
 | Accuracy | 0.785 | 0.807 | 0.693 | 0.742 | 0.762 |
 | Sensitivity | 0.610 | 0.733 | 0.447 | 0.545 | 0.597 |
 | Specificity | 0.870 | 0.845 | 0.854 | 0.858 | 0.856 |
-| PPV | 0.692 | 0.710 | 0.667 | 0.683 | 0.689 |
-| F1 | 0.648 | 0.721 | 0.535 | 0.601 | 0.635 |
+| PPV | 0.692 | 0.710 | 0.667 | 0.682 | 0.689 |
+| F1 | 0.648 | 0.721 | 0.535 | 0.602 | 0.635 |
 
 - Dice and AUC: 95% percentile bootstrap CI (2,000 resamples within each dataset);
   sensitivity: Wilson 95% CI. See paper Table 2 for intervals.
 - The weighted mean is weighted by the number of images; it is **not** a pooled AUC.
+  Weighted PPV/F1 are .682/.602; a pooled micro-average over all 1,838 images gives
+  PPV .683 and F1 .601 (paper Table 2 footnote).
 - Per-dataset values are the primary results; between-cohort heterogeneity is substantial
   (Dice 0.704–0.834; AUC 0.753–0.880; sensitivity 0.447–0.733).
 - Internal validation (epoch 57): Dice 0.899, accuracy 0.869 — training-time soft Dice and
@@ -67,7 +69,11 @@ repository; download them from the original sources under their licenses.
 ## 4. Where the numbers live
 
 - `results/busi_evaluation_ms_thr50.json` — BUSI main result, 0.50 thresholds, includes
-  `per_sample` for all 647 images.
+  `per_sample` for all 647 images (Dice .703566; high-Dice FN 41/82; low-Dice correct
+  80/131).
+- `results/busi_evaluation_ms_thr44_sensitivity.json` — BUSI post-hoc 0.44 sensitivity
+  run (Dice .703923; high-Dice FN 43/82; low-Dice correct 83/135; classification/AUC
+  unchanged); used only for Table 3.
 - `results/busi_evaluation_uclm.json`, `results/busi_evaluation_busiwu.json` — aggregate-only external results
   (no per-image records; label mapping/COCO annotation files are not redistributed).
 - `results/training_history.json` — 100 epochs of train/val loss, soft Dice and accuracy.
