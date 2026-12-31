@@ -13,6 +13,10 @@ This repository accompanies the SoftwareX original software publication:
 **Status:** v1.0.0. The software is for research, teaching and benchmarking only. It is
 not a medical device and must not be used for clinical decision-making.
 
+**Figures:** updated 2026-12-31 to the manuscript's current Fig. 1–6 (Fig. 2 skip
+connections are E0→D0 … E5→D5). See [`figures/README.md`](figures/README.md) for
+provenance, caveats and SHA-256 checksums.
+
 ## What is in this repository
 
 | Path | Content |
